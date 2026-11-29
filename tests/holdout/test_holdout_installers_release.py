@@ -324,7 +324,6 @@ def check_release_zip_has_exactly_the_shipped_files_with_true_checksums(fake_rep
     for line in data['SHA256SUMS.txt'].decode().splitlines():
         digest, _, path = line.partition('  ')
         sums[path.lstrip('./')] = digest
-    sums.pop('SHA256SUMS.txt', None)            # its own line is the known bug pinned by the xfail test below
     assert set(sums) == expected - {'SHA256SUMS.txt'}
     for path, digest in sums.items():
         assert hashlib.sha256(data[path]).hexdigest() == digest, path
@@ -334,14 +333,11 @@ def check_release_zip_has_exactly_the_shipped_files_with_true_checksums(fake_rep
     assert dirty.returncode == 0 and os.path.basename(dirty.stdout.strip().splitlines()[-1]) == 'bbfix-v9.9.9-dirty.zip'
 
 
-@pytest.mark.xfail(strict=True, reason='BUG: tools/build_release.sh redirects find|xargs sha256sum into SHA256SUMS.txt inside '
-                   'the folder it is scanning, so the file lists itself with a hash that can never match and '
-                   '`sha256sum -c SHA256SUMS.txt` ends FAILED (also in the v1.0.2 draft zip). Remove this marker when fixed.')
 def test_shipped_sha256sums_verify_with_sha256sum_c(fake_repo, tmp_path):
     """Guards: a user checking the download with the checksum file the zip ships.
 
-    The bug is a race (the redirect creates SHA256SUMS.txt while find is scanning), so one build can come out
-    clean by luck. Build five times and require every one to verify, so the strict xfail does not flip at random."""
+    The old bug was a race (the redirect created SHA256SUMS.txt while find was scanning), so one build could come out
+    clean by luck. Build five times and require every one to verify, so a regression cannot hide behind one lucky build."""
     repo, stub = fake_repo
     for i in range(5):
         res = build(repo, stub, tmp_path / f'dist{i}')

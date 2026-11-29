@@ -20,7 +20,11 @@ done
 rm -f "$out"/stage/*.pdb "$out"/stage/*.lib "$out"/stage/mods/*.pdb "$out"/stage/mods/*.lib
 cp "$repo/release/bbfix.ini.sample" "$repo/release/README.txt" "$out/stage/"
 ver=$(git -C "$repo" describe --tags --always --dirty)
-(cd "$out/stage" && find . -type f | sort | xargs sha256sum > SHA256SUMS.txt)
+# Hash into a temp file outside the stage folder, then move it in: a redirect inside the hashed tree makes the file list itself.
+sums=$(mktemp "$out/sums.XXXXXX"); trap 'rm -f "$sums"' EXIT
+(cd "$out/stage" && find . -type f ! -name SHA256SUMS.txt | sort | xargs sha256sum > "$sums")
+chmod 644 "$sums"
+mv "$sums" "$out/stage/SHA256SUMS.txt"
 rm -f "$out/bbfix-$ver.zip"
 (cd "$out/stage" && "$py" -m zipfile -c "$out/bbfix-$ver.zip" .)
 echo "$out/bbfix-$ver.zip"
