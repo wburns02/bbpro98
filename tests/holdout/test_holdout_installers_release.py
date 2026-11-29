@@ -336,8 +336,8 @@ def check_release_zip_has_exactly_the_shipped_files_with_true_checksums(fake_rep
 def test_shipped_sha256sums_verify_with_sha256sum_c(fake_repo, tmp_path):
     """Guards: a user checking the download with the checksum file the zip ships.
 
-    The bug is a race (the redirect creates SHA256SUMS.txt while find is scanning), so one build can come out
-    clean by luck. Build five times and require every one to verify, so a lucky clean build cannot pass it."""
+    The old bug was a race (the redirect created SHA256SUMS.txt while find was scanning), so one build could come out
+    clean by luck. Build five times and require every one to verify, so a regression cannot hide behind one lucky build."""
     repo, stub = fake_repo
     for i in range(5):
         res = build(repo, stub, tmp_path / f'dist{i}')
