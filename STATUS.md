@@ -47,10 +47,9 @@ fetch and rebase before you finish.
   `re/formats/test_roundtrip.py::test_pyr_roundtrip` is a script, not a pytest test (fixture `pyr_path` not found).
   1839 passed, 1 xfailed otherwise (2026-10-15 12:43 CT, branch before its rebase onto `a7a6177`).
 
-- Release checksums: `tools/build_release.sh` writes SHA256SUMS.txt into the folder it is scanning, so the file
-  lists itself with a hash that can never match. `sha256sum -c SHA256SUMS.txt` on the unpacked v1.0.2 zip fails on
-  exactly that one line (every other file checks out). Pinned by a strict xfail in tests/holdout. Fix: exclude
-  SHA256SUMS.txt from the `find`, or write it to a temp name and `mv`.
+- Release checksums: fixed 2026-11-29. `tools/build_release.sh` hashes into a temp file outside the stage folder and
+  moves it in as SHA256SUMS.txt, which no longer lists itself (the draft v1.0.2 zip still has the bad line; rebuild
+  before publishing). The tests/holdout checksum test is a normal pass now.
 - `tools/build_release.sh` runs `mkdir -p "$out"` before it refuses an OUT inside the repo, so a refused run still
   leaves an empty folder there. Cosmetic.
 - No lint or typecheck config. `ruff check --select F,E9` over the Python folders reports 39 errors on main.

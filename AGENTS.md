@@ -41,8 +41,7 @@ Builders never launch the game, Wine, Xvfb or the harness.
 - One file: `python3 -m pytest news/tests/test_aigm.py -q -p no:cacheprovider` (swap in any file under news/tests,
   work/lahman/tests, work/harness/tests, hosting/tests).
 - Holdout suite (15 tests, about 6 s, offline, no game files, no Wine): `python3 -m pytest tests/holdout -q -p no:cacheprovider`
-  Do not edit tests/holdout to make a change pass. One test there is a strict xfail that pins a real bug
-  (SHA256SUMS.txt lists itself); when the bug is fixed the test fails until its marker is removed.
+  Do not edit tests/holdout to make a change pass.
 - Codecs must round trip byte for byte: `encode(x, decode(x)) == x`. A claim about a game file format needs that test.
 
 ## 5. Lint and typecheck
