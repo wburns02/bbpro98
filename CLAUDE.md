@@ -142,3 +142,7 @@ Public repo (MIT) of tools and research for FPS Baseball Pro '98. Python codecs 
   which no stock or Lahman association fills; an empty argument prints BBShell's "<No Name>" string. Never write a
   nickname there for Lahman builds (0x12 already holds the whole name, so it would read "Chicago Cubs Cubs");
   mods\champtext.dll blanks the string instead (docs/lanes/bbnickname.md).
+
+## Project brief
+At the end of any session with meaningful changes, update this project's brief in the Google Drive 'Claude Project Briefs' folder.
+Brief file: `bbpro98.md` (folder: https://drive.google.com/drive/folders/156YouUaE_FnSsVceyediu8BeL8hWOfTf; local copy in ~/Docs/claude-project-briefs/). Never put secrets or customer personal data in a brief.
