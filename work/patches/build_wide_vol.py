@@ -11,7 +11,7 @@ start limit". That limit was the VOL entry header's size field, which it left at
 member stream stops at that size, so any requester whose bytes ran past it failed to load. With the size rebuilt,
 nothing has to move."""
 import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import liveguard
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import liveguard  # noqa: F401  (import for its refusal side effect)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import argparse, json, tempfile
 import reqcodec, volcodec

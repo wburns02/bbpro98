@@ -1,8 +1,6 @@
 """ingame's state save and restore (listing, is_state, save_state, restore_state, norm) on a fake work copy."""
 import os
-import shutil
 import sys
-import time
 
 import pytest
 

@@ -29,7 +29,7 @@ Never bind 8765, 8766, 8794, 8795, 8799 (live services). Check `ss -ltn` and pic
 Builders never launch the game, Wine, Xvfb or the harness.
 
 ## 4. Test
-- Everything (the real suites): `capped -t 1500 python3 -m pytest news work hosting re/formats -q -p no:cacheprovider -n 2`
+- Everything (the real suites): `capped -t 1500 python3 -m pytest news work hosting re/formats tests -q -p no:cacheprovider -n 2`
   Measured 2026-10-15 12:43 CT (plus tests/holdout): 1839 passed, 1 xfailed, 1 error in 30 s. The error is not a
   regression: `re/formats/test_roundtrip.py` is a script (`python3 re/formats/test_roundtrip.py <file.pyr>`) whose
   `test_pyr_roundtrip(pyr_path)` pytest collects and cannot feed, so it errors on main since af2f7a6. Treat exactly
@@ -46,8 +46,9 @@ Builders never launch the game, Wine, Xvfb or the harness.
 
 ## 5. Lint and typecheck
 There is no lint or typecheck config in the repo. The check that works: `ruff check --select F,E9 news hosting work/patches work/harness work/lahman`.
-Today it reports 39 errors on main (mostly unused imports; work/patches/bytepatch.py and liveguard.py import for
-side effect on purpose). Do not add more. No typechecker is used. `python3 -m py_compile <file>` is the minimum.
+It exits 0 on main (ruff.toml silences F811 in test folders only: fixtures imported from a sibling test module; the
+liveguard imports in work/patches carry `# noqa: F401` on purpose), and tests/test_ruff_clean.py keeps it that way.
+Do not add findings. No typechecker is used. `python3 -m py_compile <file>` is the minimum.
 
 ## 6. Deploy and verify
 - Code: commit on a branch, merge to main in the integration checkout, `git push` to GitHub. Pushing does NOT deploy.

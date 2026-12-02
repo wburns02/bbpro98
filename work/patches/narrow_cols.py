@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Same-size geometry edit of the Statistics screen columns in SHELL.VOL (DIAL.REQ block 13).
 usage: narrow_cols.py SHELL.VOL [namew] [colw]   (asserts; refuses if already patched)"""
-import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import liveguard
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import liveguard  # noqa: F401  (import for its refusal side effect)
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); from atomicfile import write_atomic
 import sys, struct
 f=sys.argv[1]; namew=int(sys.argv[2],0) if len(sys.argv)>2 else 0x60; colw=int(sys.argv[3],0) if len(sys.argv)>3 else 0x2a

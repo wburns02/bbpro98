@@ -7,7 +7,6 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bracket   # noqa: E402
-import gamedata  # noqa: E402
 import recap     # noqa: E402
 from tests.test_bracket import ASSOC, Pieces, finished, pieces, series, started  # noqa: E402,F401
 

@@ -191,7 +191,7 @@ ENDLESS = 10 ** 12                     # t_end far in the future: the screen seq
 
 
 def test_sim_refused_off_the_schedule_with_zero_clicks(tmp_path, monkeypatch, capsys):
-    mock = _stub_screen(monkeypatch, _Poster(['other']))
+    _stub_screen(monkeypatch, _Poster(['other']))
     h = _H(tmp_path)
     assert seasonloop.sim(h, str(tmp_path)) is False
     assert h.clicks == [] and h.keys == []
@@ -200,7 +200,7 @@ def test_sim_refused_off_the_schedule_with_zero_clicks(tmp_path, monkeypatch, ca
 
 
 def test_sim_from_assn_data_presses_ctrl_k_then_clicks(tmp_path, monkeypatch):
-    mock = _stub_screen(monkeypatch, _Poster(['assn', 'sched']))
+    _stub_screen(monkeypatch, _Poster(['assn', 'sched']))
     h = _H(tmp_path)
     assert seasonloop.sim(h, str(tmp_path)) is True
     assert h.keys == [('key', 'ctrl+k')]
@@ -208,7 +208,7 @@ def test_sim_from_assn_data_presses_ctrl_k_then_clicks(tmp_path, monkeypatch):
 
 
 def test_sim_from_the_schedule_clicks_four_times_without_ctrl_k(tmp_path, monkeypatch):
-    mock = _stub_screen(monkeypatch, _Poster(['sched']))
+    _stub_screen(monkeypatch, _Poster(['sched']))
     h = _H(tmp_path)
     assert seasonloop.sim(h, str(tmp_path)) is True
     assert ('key', 'ctrl+k') not in h.keys
@@ -217,7 +217,7 @@ def test_sim_from_the_schedule_clicks_four_times_without_ctrl_k(tmp_path, monkey
 
 def test_postseason_busy_screen_never_sims_then_complete(tmp_path, monkeypatch, capsys):
     # POST_HELD + 4 busy looks, then complete: a busy look is progress, so no sim ever fires
-    mock = _stub_screen(monkeypatch, _Poster(['busy'] * (seasonloop.POST_HELD + 4) + ['complete']))
+    _stub_screen(monkeypatch, _Poster(['busy'] * (seasonloop.POST_HELD + 4) + ['complete']))
     h = _H(tmp_path)
     assert seasonloop.postseason(h, str(tmp_path), ENDLESS) is True
     assert h.clicks == [] and h.keys == []
@@ -226,7 +226,7 @@ def test_postseason_busy_screen_never_sims_then_complete(tmp_path, monkeypatch, 
 
 def test_postseason_champion_screen_sends_return_never_sims(tmp_path, monkeypatch, capsys):
     # a champion look, then the champion still up after the Return, then complete
-    mock = _stub_screen(monkeypatch, _Poster(['champ', 'champ', 'champ', 'complete']))
+    _stub_screen(monkeypatch, _Poster(['champ', 'champ', 'champ', 'complete']))
     h = _H(tmp_path)
     assert seasonloop.postseason(h, str(tmp_path), ENDLESS) is True
     assert h.keys == [('key', 'Return')] and h.clicks == []
@@ -236,7 +236,7 @@ def test_postseason_champion_screen_sends_return_never_sims(tmp_path, monkeypatc
 
 
 def test_postseason_champion_screen_gets_one_retry_after_champ_held_looks(tmp_path, monkeypatch, capsys):
-    mock = _stub_screen(monkeypatch, _Poster(['champ'] * (1 + seasonloop.CHAMP_HELD) + ['complete']))
+    _stub_screen(monkeypatch, _Poster(['champ'] * (1 + seasonloop.CHAMP_HELD) + ['complete']))
     h = _H(tmp_path)
     assert seasonloop.postseason(h, str(tmp_path), ENDLESS) is True
     assert h.keys == [('key', 'Return')] * 2 and h.clicks == []
@@ -246,7 +246,7 @@ def test_postseason_champion_screen_gets_one_retry_after_champ_held_looks(tmp_pa
 
 
 def test_postseason_champion_screen_retries_at_most_three_times(tmp_path, monkeypatch, capsys):
-    mock = _stub_screen(monkeypatch, _Poster(['champ'] * (1 + 5 * seasonloop.CHAMP_HELD) + ['complete']))
+    _stub_screen(monkeypatch, _Poster(['champ'] * (1 + 5 * seasonloop.CHAMP_HELD) + ['complete']))
     h = _H(tmp_path)
     assert seasonloop.postseason(h, str(tmp_path), ENDLESS) is True
     assert h.keys == [('key', 'Return')] * 4 and h.clicks == []      # 1 + 3 retries, never more
@@ -258,7 +258,7 @@ def test_postseason_champion_screen_retries_at_most_three_times(tmp_path, monkey
 
 
 def test_postseason_a_busy_look_resets_the_champion_retry_count(tmp_path, monkeypatch, capsys):
-    mock = _stub_screen(monkeypatch, _Poster(
+    _stub_screen(monkeypatch, _Poster(
         ['champ'] + ['champ'] * (seasonloop.CHAMP_HELD - 1) + ['busy'] + ['champ'] * (seasonloop.CHAMP_HELD - 1)
         + ['complete']))
     h = _H(tmp_path)
@@ -270,7 +270,7 @@ def test_postseason_a_busy_look_resets_the_champion_retry_count(tmp_path, monkey
 
 
 def test_postseason_wrong_association_stops_before_any_input(tmp_path, monkeypatch, capsys):
-    mock = _stub_screen(monkeypatch, _Poster(['sched'] * 3))
+    _stub_screen(monkeypatch, _Poster(['sched'] * 3))
     h = _H(tmp_path)
     calls = []
 
@@ -287,7 +287,7 @@ def test_postseason_wrong_association_stops_before_any_input(tmp_path, monkeypat
 
 def test_postseason_stale_update_box_gets_one_return(tmp_path, monkeypatch, capsys):
     # the box holds still BUSY_STILL looks with the ASN unchanged: a stale paint, answered once with Return
-    mock = _stub_screen(monkeypatch, _Poster(['busy'] * (seasonloop.BUSY_STILL + 2) + ['complete']))
+    _stub_screen(monkeypatch, _Poster(['busy'] * (seasonloop.BUSY_STILL + 2) + ['complete']))
     asn = tmp_path / 'X.ASN'
     asn.write_bytes(b'x')
     h = _H(tmp_path)
@@ -298,7 +298,7 @@ def test_postseason_stale_update_box_gets_one_return(tmp_path, monkeypatch, caps
 
 
 def test_postseason_busy_box_with_the_asn_still_written_is_left_alone(tmp_path, monkeypatch, capsys):
-    mock = _stub_screen(monkeypatch, _Poster(['busy'] * (seasonloop.BUSY_STILL * 2) + ['complete']))
+    _stub_screen(monkeypatch, _Poster(['busy'] * (seasonloop.BUSY_STILL * 2) + ['complete']))
     asn = tmp_path / 'X.ASN'
     asn.write_bytes(b'x')
     look = seasonloop.look
@@ -316,7 +316,7 @@ def test_postseason_busy_box_with_the_asn_still_written_is_left_alone(tmp_path, 
 
 def test_postseason_after_the_champion_a_still_screen_stops_without_a_sim(tmp_path, monkeypatch, capsys):
     # the champion, then a still screen with no notice: no sim may fire (it opened another association in 2025)
-    mock = _stub_screen(monkeypatch, _Poster(['sched', 'champ'] + ['assn'] * (seasonloop.POST_HELD + 3)))
+    _stub_screen(monkeypatch, _Poster(['sched', 'champ'] + ['assn'] * (seasonloop.POST_HELD + 3)))
     h = _H(tmp_path)
     assert seasonloop.postseason(h, str(tmp_path), ENDLESS) is False
     assert h.keys == [('key', 'Return')] and h.clicks == []
@@ -400,7 +400,7 @@ def test_postseason_reopen_sends_nothing_for_a_row_past_the_list(tmp_path, monke
 
 
 def test_every_line_has_a_t_timestamp(tmp_path, monkeypatch, capsys):
-    mock = _stub_screen(monkeypatch, _Poster(['champ', 'champ', 'champ', 'complete']))
+    _stub_screen(monkeypatch, _Poster(['champ', 'champ', 'champ', 'complete']))
     h = _H(tmp_path)
     assert seasonloop.postseason(h, str(tmp_path), ENDLESS) is True
     out = capsys.readouterr().out

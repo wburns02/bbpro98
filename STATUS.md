@@ -52,7 +52,7 @@ fetch and rebase before you finish.
   before publishing). The tests/holdout checksum test is a normal pass now.
 - `tools/build_release.sh` runs `mkdir -p "$out"` before it refuses an OUT inside the repo, so a refused run still
   leaves an empty folder there. Cosmetic.
-- No lint or typecheck config. `ruff check --select F,E9` over the Python folders reports 39 errors on main.
+- Lint: `ruff check --select F,E9` over the Python folders exits 0 on main (ruff.toml, tests/test_ruff_clean.py).
 - The full test suite is slow to start on this machine because other lanes hold the shared pytest lock.
 - Open from earlier notes, not re-checked: league expansion (work/lahman/expand.py) is CLI only, with no in-game UI
   (unverified).

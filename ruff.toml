@@ -1,0 +1,7 @@
+# Lint config for the one check this repo runs:
+#   ruff check --select F,E9 news hosting work/patches work/harness work/lahman
+# F811 is silenced in test folders only: tests import pytest fixtures from a sibling test module
+# (`from tests.test_modbridge import bridge, site`) and then take them as parameters, which F811 reads as a
+# redefinition. Everywhere else F811 stays on.
+[lint.per-file-ignores]
+"**/tests/**" = ["F811"]

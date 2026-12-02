@@ -156,7 +156,7 @@ def test_bad_shapes_give_empty_cells_not_crashes(site):
     for bad in bads:
         write(site.root / '30L1998' / 'postseason.json', bad)
         status, ctype, body = site.route('/news/30L1998/champions')
-        html = body.decode()
+        body.decode()                       # must stay valid UTF-8
         assert status == 200 and ctype == HTML
         assert isinstance(server._champion_rows(site.root, '30L1998'), list)
     write(site.root / '30L1998' / 'postseason.json', bads[-1])
