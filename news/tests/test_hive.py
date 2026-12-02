@@ -1,7 +1,6 @@
 """hive.complete never lets a setup or stream problem escape as anything but HiveError, and a missing key costs no
 call from the day's budget. No network: urlopen is replaced."""
 import io
-import json
 import os
 import sys
 

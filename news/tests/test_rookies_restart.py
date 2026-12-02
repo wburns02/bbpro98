@@ -8,7 +8,6 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import gamedata  # noqa: E402
-import rookies   # noqa: E402
 import watch     # noqa: E402
 
 TEAMS = {1: {'tid': 1, 'name': 'Ash', 'abbrev': 'ASH', 'city': 'X', 'stadium': 'Ash Park', 'manager': 'M',
@@ -190,7 +189,7 @@ def test_a_restart_never_rewrites_an_existing_class_file(rookie_world, monkeypat
     st['scan'](1997)
     (rookies_dir / '1998.json').write_text('{"kept": true}')
     st['players'][300] = league_player('Rick Rookie', 'SS', 1978)
-    broken = breaking(monkeypatch)
+    breaking(monkeypatch)
     st['scan'](1998)                                            # the file exists, so class_facts is never reached
     assert not any('OSError' in s for s in st['lines'])
     assert json.loads((rookies_dir / '1998.json').read_text()) == {'kept': True}

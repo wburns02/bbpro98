@@ -33,7 +33,6 @@ def test_commands_minimal():
 
 
 def test_commands_full():
-    here = os.path.dirname(os.path.abspath(play.__file__))
     (w, b) = play.commands(ns(db="d.db", templates="T", no_llm=True))
     assert w[w.index("--db") + 1] == "d.db"
     assert "--no-llm" in w
