@@ -43,6 +43,9 @@ fetch and rebase before you finish.
 
 ## Known broken or risky
 
+- Full suite on origin/main 8515bd2 plus work/tests/test_hdecode.py (2026-12-03): `news work hosting re/formats tests/holdout` -n 2, 2986 passed, rc=0.
+  work/hdecode.py has direct tests (34, synthetic box scores, 23 mutated-decoder controls); the decoder itself is unchanged
+  because re/targets/gamebkref.py pins its sha256.
 - `re/formats/test_roundtrip.py` collects cleanly under pytest since 2026-12-03 (helper renamed `roundtrip_pyr`, three pytest tests;
   script mode unchanged). The full run has no standing error now.
 
