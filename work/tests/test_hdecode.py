@@ -179,9 +179,13 @@ def test_unscored_columns_do_not_count(tmp_path):
 
 
 def test_other_record_sizes_are_ignored(tmp_path):
-    data = table(24, [[0, 0, 150] + [9] * 9]) + table(BAT_REC, [bat(150, bcol(ab=1))])
+    """A recsize-24 table (here with nonzero cells for pid 150 and 700) adds nothing to either side."""
+    data = table(24, [[0, 0, 150] + [9] * 9, [0, 0, 700] + [9] * 9]) + table(BAT_REC, [bat(150, bcol(ab=1))]) + \
+        table(PIT_REC, [pit(700, pcol(outs=3))])
     got = decode(write(tmp_path, data))
-    assert [b['pid'] for b in got['batters']] == [150]
+    assert got == {
+        'batters': [{'pid': 150, 'ab': 1, 'h': 0, 'hr': 0, 'rbi': 0, 'bb': 0, 'so': 0, 'r': 0, 'sb': 0}],
+        'pitchers': [{'pid': 700, 'outs': 3, 'bf': 0, 'h': 0, 'hr': 0, 'bb': 0, 'so': 0, 'r': 0}]}
 
 
 def test_empty_and_garbage_files_decode_to_nothing(tmp_path):
