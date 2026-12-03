@@ -232,6 +232,8 @@ def read_arc(raw):
     title = _cstr(raw[4:36])
     entries, off = [], 36
     while off < len(raw):
+        if len(raw) - off < ENTRY.size:
+            raise ValueError("truncated entry header")
         csize, crc, last, name = ENTRY.unpack_from(raw, off)
         off += ENTRY.size
         stream = raw[off:off + csize]
