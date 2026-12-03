@@ -43,15 +43,14 @@ fetch and rebase before you finish.
 
 ## Known broken or risky
 
-- Full pytest run (`news work hosting re/formats tests/holdout`, `-n 2`) has one standing error on main:
-  `re/formats/test_roundtrip.py::test_pyr_roundtrip` is a script, not a pytest test (fixture `pyr_path` not found).
-  1839 passed, 1 xfailed otherwise (2026-10-15 12:43 CT, branch before its rebase onto `a7a6177`).
+- `re/formats/test_roundtrip.py` collects cleanly under pytest since 2026-12-03 (helper renamed `roundtrip_pyr`, three pytest tests;
+  script mode unchanged). The full run has no standing error now.
 
 - Release checksums: fixed 2026-11-29. `tools/build_release.sh` hashes into a temp file outside the stage folder and
   moves it in as SHA256SUMS.txt, which no longer lists itself (the draft v1.0.2 zip still has the bad line; rebuild
   before publishing). The tests/holdout checksum test is a normal pass now.
-- `tools/build_release.sh` runs `mkdir -p "$out"` before it refuses an OUT inside the repo, so a refused run still
-  leaves an empty folder there. Cosmetic.
+- `tools/build_release.sh` resolves OUT with `realpath -m` and refuses an OUT inside the repo before it creates anything
+  (fixed 2026-12-03, tests/test_build_release_refusal.py). `work/arccodec.py` `read_arc` raises ValueError on a short entry header.
 - Lint: `ruff check --select F,E9` over the Python folders exits 0 on main (ruff.toml, tests/test_ruff_clean.py).
 - The full test suite is slow to start on this machine because other lanes hold the shared pytest lock.
 - Open from earlier notes, not re-checked: league expansion (work/lahman/expand.py) is CLI only, with no in-game UI
