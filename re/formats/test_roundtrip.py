@@ -7,10 +7,17 @@ import sys, os, tempfile
 sys.path.insert(0, '/home/will/bbpro98/BBPRO98_package/research')
 sys.path.insert(0, '/home/will/bbpro98/BBPRO98_package/mods')
 
-import pyr_io as PYR
+# (path, label) pairs checked by script mode and by test_roundtrip_pytest.py.
+PYR_PATHS = [
+    ('/home/will/seasons/s5/Assn/MLBPA97.PYR', 's5'),
+    ('/home/will/seasons/s10/Assn/MLBPA97.PYR', 's10'),
+    ('/home/will/seasons/s5/Assn/_DEFAULT.PYR', 's5-default'),
+    ('/home/will/seasons/s10/Assn/_DEFAULT.PYR', 's10-default'),
+]
 
-def test_pyr_roundtrip(pyr_path):
+def roundtrip_pyr(pyr_path):
     """Test PYR format: read, write, compare bytes."""
+    import pyr_io as PYR  # lazy: importing this module must not require pyr_io
     print(f'\nTesting PYR: {pyr_path}')
     print(f'  File size: {os.path.getsize(pyr_path)} bytes')
 
@@ -46,17 +53,10 @@ def test_pyr_roundtrip(pyr_path):
         return False
 
 def main():
-    tests = [
-        ('/home/will/seasons/s5/Assn/MLBPA97.PYR', 's5'),
-        ('/home/will/seasons/s10/Assn/MLBPA97.PYR', 's10'),
-        ('/home/will/seasons/s5/Assn/_DEFAULT.PYR', 's5-default'),
-        ('/home/will/seasons/s10/Assn/_DEFAULT.PYR', 's10-default'),
-    ]
-
     results = []
-    for path, label in tests:
+    for path, label in PYR_PATHS:
         if os.path.exists(path):
-            passed = test_pyr_roundtrip(path)
+            passed = roundtrip_pyr(path)
             results.append((label, passed, path))
         else:
             print(f'\nSkipping {label}: file not found')
