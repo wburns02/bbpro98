@@ -73,5 +73,50 @@ def main():
     print(f'\nPassed: {passed_count}/{total_count}')
     return 0 if passed_count == total_count else 1
 
+# ---- pytest entry points (script mode above is unchanged) ----
+
+def _existing_pyr_paths():
+    return [(path, label) for path, label in PYR_PATHS if os.path.exists(path)]
+
+def test_pyr_files_roundtrip_byte_for_byte():
+    import pytest
+    existing = _existing_pyr_paths()
+    if not existing:
+        pytest.skip('no PYR game files at the PYR_PATHS locations')
+    for path, label in existing:
+        try:
+            ok = roundtrip_pyr(path)
+        except ImportError as exc:
+            pytest.skip(f'pyr_io cannot be imported: {exc}')
+        assert ok is True, f'{label}: {path} did not round-trip byte for byte'
+
+def test_roundtrip_detects_a_changed_byte(monkeypatch):
+    import pytest
+    existing = _existing_pyr_paths()
+    if not existing:
+        pytest.skip('no PYR game files at the PYR_PATHS locations')
+    path = existing[0][0]
+    try:
+        import pyr_io
+    except ImportError as exc:
+        pytest.skip(f'pyr_io cannot be imported: {exc}')
+
+    real_write = pyr_io.write
+
+    def write_then_flip_first_byte(out_path, hdr, plain_recs, fwd):
+        real_write(out_path, hdr, plain_recs, fwd)
+        with open(out_path, 'r+b') as f:
+            first = f.read(1)
+            f.seek(0)
+            f.write(bytes([first[0] ^ 0xFF]))
+
+    monkeypatch.setattr(pyr_io, 'write', write_then_flip_first_byte)
+    assert roundtrip_pyr(path) is False
+
+def test_helper_is_not_collected_as_a_test():
+    assert not roundtrip_pyr.__name__.startswith('test')
+    assert not hasattr(sys.modules[__name__], 'test_pyr_roundtrip')
+
+
 if __name__ == '__main__':
     sys.exit(main())
