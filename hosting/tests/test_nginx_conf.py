@@ -41,3 +41,12 @@ def test_binds_loopback_only():
     with open(CONF, encoding='utf-8') as f:
         listens = re.findall(r'^\s*listen\s+([^;]+);', f.read(), re.M)
     assert listens and all(x.startswith('127.0.0.1:') for x in listens)
+
+
+def test_locations_with_their_own_proxy_set_header_keep_the_visitor_address():
+    # nginx inherits server-level proxy_set_header lines only into a location that sets none of its own, so every
+    # location that sets one must repeat X-Real-IP (gate.py rate limits per visitor on it). Measured against a real
+    # nginx 2026-12-03: /_gate_auth and / both reached their upstream with no X-Real-IP before this.
+    for k, body in locations().items():
+        if re.search(r'\bproxy_set_header\b', body):
+            assert re.search(r'proxy_set_header\s+X-Real-IP\s+\$visitor\s*;', body), k
