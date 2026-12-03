@@ -92,6 +92,8 @@ def box_score():
         pit(3, pcol(outs=27, bf=30)),                                                  # team total, skipped
         pit(700, pcol(outs=27, bf=30, h1=3, h2=1, hr=1, bb=2, so=9, r=2)),
         pit(AWAY | 1500, pcol(outs=5, bf=9, h1=2, h2=2, bb=1, r=5)),
+        pit(99, pcol(outs=3, bf=4)),                                                   # highest team-row id, skipped
+        pit(1600, []),                                                                 # all zero, dropped
     ]
     data = head_table() + table(BAT_REC, bats) + table(PIT_REC, pits)
     want = {
@@ -190,7 +192,7 @@ def test_empty_and_garbage_files_decode_to_nothing(tmp_path):
 def test_tables_walks_the_chain_and_stops_on_bad_magic_or_truncation():
     data, _ = box_score()
     got = [(rec, count) for rec, _body, count in hdecode.tables(data)]
-    assert got == [(2698, 1), (BAT_REC, 7), (PIT_REC, 3)]
+    assert got == [(2698, 1), (BAT_REC, 7), (PIT_REC, 5)]
     # a chain that stops at a bad magic yields only what came before it
     bad = data + b'\x02\x66' + b'\x00' * 6 + table(BAT_REC, [bat(150, bcol(ab=1))])
     assert [rec for rec, _b, _c in hdecode.tables(bad)] == [2698, BAT_REC, PIT_REC]
@@ -208,39 +210,53 @@ def test_rows_unpacks_little_endian_u16_cells():
 
 # Positive control: one deliberate break at a time in a copy of the decoder. Each must change the output of the
 # fixture above, otherwise the tests would not notice that mutation.
+def mutate(src, old, new, nth):
+    """Replace only the nth (0-based) occurrence of old, so batting and pitching lines that share text break alone."""
+    at = -1
+    for _ in range(nth + 1):
+        at = src.index(old, at + 1)
+    return src[:at] + new + src[at + len(old):]
+
+
+# (old, new, nth occurrence). The batting block comes before the pitching block in hdecode.py.
 MUTATIONS = [
-    ('d[0] += c[0]', 'd[0] += c[1]'),                      # batting ab column
-    ('d[1] += c[1] + c[2] + c[3] + c[4]', 'd[1] += c[1] + c[2] + c[3]'),   # batting h drops the HR column
-    ('d[2] += c[4]', 'd[2] += c[3]'),                      # batting hr column
-    ('d[3] += c[5]', 'd[3] += c[6]'),                      # batting rbi column
-    ('d[4] += c[6]', 'd[4] += c[7]'),                      # batting bb column
-    ('d[5] += c[7]', 'd[5] += c[6]'),                      # batting so column
-    ('d[6] += c[13]', 'd[6] += c[12]'),                    # r column (batting; pitching has the same text)
-    ('d[7] += c[14]', 'd[7] += c[13]'),                    # batting sb column
-    ('d[0] += c[18]', 'd[0] += c[19]'),                    # pitching outs column
-    ('d[1] += c[19]', 'd[1] += c[18]'),                    # pitching bf column
-    ('if pid < 100:', 'if pid < 50:'),                     # team-row cutoff
-    ('pid = u[2] & 0x7FFF', 'pid = u[2]'),                 # side bit not masked
-    ('if rec == 40:', 'if rec == 41:'),                    # batting table selector
-    ('elif rec == 70:', 'elif rec == 71:'),                # pitching table selector
-    ('if any(v)]', 'if True]'),                            # all-zero rows kept
+    ('d[0] += c[0]', 'd[0] += c[1]', 0),                                   # batting ab
+    ('d[1] += c[1] + c[2] + c[3] + c[4]', 'd[1] += c[1] + c[2] + c[3]', 0),  # batting h drops the HR column
+    ('d[2] += c[4]', 'd[2] += c[3]', 0),                                   # batting hr
+    ('d[3] += c[5]', 'd[3] += c[6]', 0),                                   # batting rbi
+    ('d[4] += c[6]', 'd[4] += c[7]', 0),                                   # batting bb
+    ('d[5] += c[7]', 'd[5] += c[6]', 0),                                   # batting so
+    ('d[6] += c[13]', 'd[6] += c[12]', 0),                                 # batting r
+    ('d[7] += c[14]', 'd[7] += c[13]', 0),                                 # batting sb
+    ('d[0] += c[18]', 'd[0] += c[19]', 0),                                 # pitching outs
+    ('d[1] += c[19]', 'd[1] += c[18]', 0),                                 # pitching bf
+    ('d[2] += c[1] + c[2] + c[3] + c[4]', 'd[2] += c[1] + c[2] + c[3]', 0),  # pitching h drops the HR column
+    ('d[3] += c[4]', 'd[3] += c[3]', 0),                                   # pitching hr
+    ('d[4] += c[6]', 'd[4] += c[7]', 1),                                   # pitching bb
+    ('d[5] += c[7]', 'd[5] += c[6]', 1),                                   # pitching so
+    ('d[6] += c[13]', 'd[6] += c[12]', 1),                                 # pitching r
+    ('if pid < 100:', 'if pid < 50:', 0),                                  # team-row cutoff (batting)
+    ('if pid < 100:', 'if pid < 50:', 1),                                  # team-row cutoff (pitching)
+    ('pid = u[2] & 0x7FFF', 'pid = u[2]', 0),                              # side bit not masked (batting)
+    ('pid = u[2] & 0x7FFF', 'pid = u[2]', 1),                              # side bit not masked (pitching)
+    ('if rec == 40:', 'if rec == 41:', 0),                                 # batting table selector
+    ('elif rec == 70:', 'elif rec == 71:', 0),                             # pitching table selector
+    ('if any(v)]', 'if True]', 0),                                         # all-zero batters kept
+    ('if any(v)]', 'if True]', 1),                                         # all-zero pitchers kept
 ]
 
 
-@pytest.mark.parametrize('old,new', MUTATIONS, ids=[m[0] + ' -> ' + m[1] for m in MUTATIONS])
-def test_mutated_decoder_is_caught(tmp_path, old, new):
+@pytest.mark.parametrize('old,new,nth', MUTATIONS, ids=['%s -> %s #%d' % m for m in MUTATIONS])
+def test_mutated_decoder_is_caught(tmp_path, old, new, nth):
     src = open(HDECODE).read()
-    assert old in src, 'mutation target is gone from hdecode.py; update MUTATIONS'
+    assert src.count(old) > nth, 'mutation target is gone from hdecode.py; update MUTATIONS'
     broken = tmp_path / 'broken_hdecode.py'
-    broken.write_text(src.replace(old, new))
+    broken.write_text(mutate(src, old, new, nth))
     data, want = box_score()
     f = write(tmp_path, data)
     assert decode(f) == want                       # the real decoder passes the same fixture
-    try:
-        got = decode(f, str(broken))
-    except AssertionError:
-        return                                     # the broken decoder crashed: also caught
-    assert got != want, 'mutation %r -> %r went unnoticed' % (old, new)
+    # a crash is not a catch: decode() asserts rc 0, so a mutation that breaks the script fails here and is replaced
+    assert decode(f, str(broken)) != want, 'mutation %r -> %r #%d went unnoticed' % (old, new, nth)
 
 
 def test_mutated_byte_in_the_file_changes_exactly_that_field(tmp_path):
