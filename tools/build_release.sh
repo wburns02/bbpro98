@@ -6,9 +6,9 @@ set -euo pipefail
 out=${1:?usage: build_release.sh OUT [PYTHON]}
 py=${2:-python3}
 repo=$(cd "$(dirname "$0")/.." && pwd)
+out=$(realpath -m -- "$out")
+case "$out/" in "$(realpath -- "$repo")"/*) echo "OUT must be outside the repo" >&2; exit 2 ;; esac
 mkdir -p "$out"
-out=$(cd "$out" && pwd)
-case "$out/" in "$repo"/*) echo "OUT must be outside the repo" >&2; exit 2 ;; esac
 rm -rf "$out/stage"; mkdir -p "$out/stage/mods"
 cc() { "$py" -m ziglang cc -target x86-windows-gnu -O2 -Wno-incompatible-pointer-types -I"$repo/src-latest" "$@"; }
 cc -shared -o "$out/stage/bbfix.dll" "$repo/src-latest/bbfix.c" -lpsapi
