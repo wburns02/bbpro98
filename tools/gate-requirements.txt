@@ -1,0 +1,6 @@
+# Pinned test dependencies for tools/gate-suite.sh (the r730 sandbox cannot see the user site-packages).
+# numpy is needed only by work/lahman/ratings.py (and its tests).
+pytest==9.0.3
+pytest-xdist==3.8.0
+pillow==11.3.0
+numpy==2.3.5
