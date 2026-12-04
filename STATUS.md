@@ -56,6 +56,10 @@ fetch and rebase before you finish.
   (fixed 2026-12-03, tests/test_build_release_refusal.py). `work/arccodec.py` `read_arc` raises ValueError on a short entry header.
 - Lint: `ruff check --select F,E9` over the Python folders exits 0 on main (ruff.toml, tests/test_ruff_clean.py).
 - The full test suite is slow to start on this machine because other lanes hold the shared pytest lock.
+- r730 suite (2026-12-04): `bash tools/gate-suite.sh` runs the full suite from a pinned venv (/mnt/nvme/bbpro98/gate-venv,
+  tools/gate-requirements.txt) and is how loop-gate runs it on r730 (repo is in ~/.config/loop-gate/r730-repos). Parity: local
+  2986 passed; r730 2945 passed + 41 skipped, the tests that need the game install, Lahman DB or templates under
+  /mnt/nvme/bbpro98 (not mirrored to r730, game files stay on the workstation). Run those 41 on the workstation.
 - Open from earlier notes, not re-checked: league expansion (work/lahman/expand.py) is CLI only, with no in-game UI
   (unverified).
 
